@@ -17,3 +17,8 @@ output/
 *.pt
 *.onnx
 *.engine
+
+# Website
+node_modules/
+dist/
+web/public/model/

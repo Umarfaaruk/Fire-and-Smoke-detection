@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fire and Smoke Detection</title>
+    <meta
+      name="description"
+      content="Check a photo, a video or your camera for fire and smoke. The YOLO11 model runs in your browser, so nothing is uploaded."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <strong>Fire and Smoke Detection</strong>
+      <a href="https://github.com/Umarfaaruk/Fire-and-Smoke-detection">
+        <span data-icon="github" aria-hidden="true"></span>Source code
+      </a>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>Find fire and smoke in a photo, video or live camera</h1>
+        <p>The check runs in your browser. Your photos, videos and camera are never uploaded.</p>
+      </div>
+
+      <section class="tool" aria-label="Detector">
+        <div class="viewer">
+          <div id="stage" data-filled="false">
+            <p class="empty">Drop a photo or video here, or pick a sample below</p>
+            <img id="photo" alt="The photo being checked" hidden />
+            <video id="video" muted playsinline loop hidden></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <div class="sources">
+            <label class="button primary">
+              <input id="file" type="file" accept="image/*,video/*" />
+              <span data-icon="upload" aria-hidden="true"></span>Open photo or video
+            </label>
+            <button id="camera" class="button" type="button" data-running="false">
+              <span data-icon="camera" aria-hidden="true"></span><span data-label>Use camera</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div id="status" data-state="idle" role="status">
+            <h2 id="status-title">Nothing checked yet</h2>
+            <p id="status-detail">The first check downloads the model, about 40 MB.</p>
+            <progress id="progress" max="1" aria-label="Model download" hidden></progress>
+          </div>
+          <ul id="findings" aria-label="What was found"></ul>
+
+          <fieldset>
+            <legend>Sensitivity</legend>
+            <div class="segments">
+              <label><input type="radio" name="sensitivity" value="low" /><span>Low</span></label>
+              <label
+                ><input type="radio" name="sensitivity" value="normal" checked /><span
+                  >Normal</span
+                ></label
+              >
+              <label><input type="radio" name="sensitivity" value="high" /><span>High</span></label>
+            </div>
+            <p>High finds more, but also gives more false alarms.</p>
+          </fieldset>
+
+          <div class="samples">
+            <h3>Samples</h3>
+            <div>
+              <button type="button" data-sample="smoke-city">
+                <img src="/samples/smoke-city.jpg" alt="" width="160" height="104" />Smoke in a city
+              </button>
+              <button type="button" data-sample="fire-night">
+                <img src="/samples/fire-night.jpg" alt="" width="160" height="104" />Fire at night
+              </button>
+              <button type="button" data-sample="smoke-hillside">
+                <img src="/samples/smoke-hillside.jpg" alt="" width="160" height="104" />Smoke, low
+                sun
+              </button>
+              <button type="button" data-sample="clear">
+                <img src="/samples/clear.jpg" alt="" width="160" height="104" />No fire
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="events" aria-labelledby="events-title" hidden>
+        <div class="events-head">
+          <h2 id="events-title">Alerts</h2>
+          <button id="sound" class="button" type="button" aria-pressed="false">
+            <span data-icon="sound" aria-hidden="true"></span><span data-label>Sound off</span>
+          </button>
+        </div>
+        <p>An alert needs fire or smoke in three checks in a row, so one odd frame is ignored.</p>
+        <ol id="event-list"></ol>
+      </section>
+
+      <section class="about">
+        <div>
+          <h2>How it works</h2>
+          <p>
+            A YOLO11 neural network looks at each picture and draws a box around anything that looks
+            like fire or smoke, with a confidence score. It runs on your graphics card when the
+            browser allows it, and on the processor otherwise.
+          </p>
+          <p>
+            The Python project behind this page trains the same kind of model on your own dataset,
+            watches videos and cameras, and sends an SMS when it finds fire or smoke.
+          </p>
+        </div>
+        <div>
+          <h2>What it gets wrong</h2>
+          <p>
+            In its author's tests, this model found fire in 80% of single pictures with fire, and
+            smoke in 78% of those with smoke. It raised a false alarm on 1% of pictures with
+            neither.
+          </p>
+          <p>
+            It can mistake fog, steam or dust for smoke, and it often misses small or distant fires.
+            <strong>Do not use it in place of a real smoke or fire alarm.</strong>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Website and Python project by
+        <a href="https://github.com/Umarfaaruk">Mahmmed Umar Faaruk</a>.
+      </p>
+      <p>
+        This demo uses the YOLO11s model from
+        <a href="https://github.com/leskoont/firewatch">firewatch</a> by Max Nikonov (AGPL-3.0),
+        trained on the <a href="https://github.com/gaiasd/DFireDataset">D-Fire dataset</a>. Samples
+        come from the same dataset, with the drawn boxes retouched out.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "file": "fire-smoke-1ab25ae6.onnx",
+  "url": "https://github.com/leskoont/firewatch/releases/download/v0.1.0/firewatch-yolo11s.onnx",
+  "sha256": "1ab25ae6a26e711542e5b5e9670611476719532bc00ef1bd1a1657c01f24c2b4",
+  "inputSize": 640,
+  "classes": [
+    { "name": "smoke", "threshold": 0.5 },
+    { "name": "fire", "threshold": 0.4 }
+  ]
+}
