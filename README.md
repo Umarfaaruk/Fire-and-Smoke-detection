@@ -6,6 +6,8 @@
 Detects fire and smoke in images, videos and live camera streams with a YOLO11 model that you
 train on your own dataset, and sends an SMS alert through Twilio.
 
+**[Try the live demo](https://fire-smoke-detection-umar.vercel.app)**: check a photo, a video or your camera in the browser.
+
 > This is a learning project. Do not use it in place of a certified smoke or fire alarm.
 
 ## Features
@@ -14,6 +16,7 @@ train on your own dataset, and sends an SMS alert through Twilio.
 - Works on images, folders, videos, webcams and RTSP/HTTP streams.
 - Waits for several detected frames in a row before it raises an event, to cut false alarms.
 - Saves an annotated snapshot of each event.
+- Has a website that checks photos, videos and a live camera in the browser.
 - Sends at most one SMS per cooldown period, and keeps detecting if an SMS fails.
 
 ## Setup
@@ -98,6 +101,29 @@ Run `python -m fire_smoke detect --help` for the full list.
 
 A Twilio trial account can only send to numbers that you have verified with Twilio.
 
+## Website
+
+[`web/`](web) is a website that runs a YOLO11 model inside the visitor's browser with
+[ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/). Photos, videos and camera frames
+never leave the device, and no server is needed.
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+The demo does **not** use a model trained in this repository. It uses the YOLO11s model from
+[firewatch](https://github.com/leskoont/firewatch) by Max Nikonov (AGPL-3.0), trained on the
+[D-Fire dataset](https://github.com/gaiasd/DFireDataset). To use your own model instead:
+
+1. Export it: `yolo export model=runs/train/weights/best.pt format=onnx imgsz=640`
+2. Attach the `.onnx` file to a GitHub release of this repository.
+3. In [`web/model.config.json`](web/model.config.json), set `file` to a new name, `url` to the
+   release file, `sha256` to its checksum, and `classes` to your classes in the order of your
+   `data.yaml`.
+4. Update the model credit and the test results in `web/index.html`.
+
 ## Project structure
 
 ```text
@@ -109,6 +135,7 @@ fire_smoke/
 ├── plots.py        training metrics plot
 └── errors.py       error type for problems the user can fix
 notebooks/          Google Colab notebook
+web/                live demo website
 tests/              automated tests
 ```
 
@@ -118,6 +145,10 @@ tests/              automated tests
 pip install -r requirements-dev.txt
 pytest
 ruff check . && ruff format --check .
+
+cd web
+npm test
+npm run build
 ```
 
 Issues and pull requests are welcome. For a large change, please open an issue first.

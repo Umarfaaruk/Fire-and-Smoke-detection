@@ -1,0 +1,25 @@
+{
+  "name": "fire-smoke-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "dev": "npm run fetch-model && vite",
+    "build": "npm run fetch-model && tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@phosphor-icons/core": "^2.1.1",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
