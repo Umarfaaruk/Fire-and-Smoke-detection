@@ -1,0 +1,12 @@
+# Dataset description in the YOLO format. Copy it into your dataset folder as
+# data.yaml and adjust it. Labels go in a "labels" folder next to each "images"
+# folder, one .txt file per image.
+path: /content/drive/MyDrive/dataset_directory # dataset root
+train: train/images
+val: valid/images
+test: test/images
+
+# The order must match the class numbers used in your label files.
+names:
+  0: fire
+  1: smoke

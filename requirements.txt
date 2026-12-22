@@ -1,0 +1,5 @@
+# ultralytics installs torch, numpy and opencv-python itself.
+ultralytics>=8.3,<9
+matplotlib>=3.8
+twilio>=9,<10
+python-dotenv>=1.0

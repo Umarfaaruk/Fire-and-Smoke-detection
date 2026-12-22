@@ -1,84 +1,128 @@
-# Fire and Smoke Detection Using YOLOv11
+# Fire and Smoke Detection
 
-This repository contains code for detecting fire and smoke in images and videos using the YOLOv11 model. The dataset is stored in Google Drive, and the trained model alerts the user by sending an SMS when fire or smoke is detected.
+[![Tests](https://github.com/Umarfaaruk/Fire-and-Smoke-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/Umarfaaruk/Fire-and-Smoke-detection/actions/workflows/tests.yml)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Umarfaaruk/Fire-and-Smoke-detection/blob/main/notebooks/fire_smoke_colab.ipynb)
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Installation](#installation)
-- [Dataset](#dataset)
-- [Training the Model](#training-the-model)
-- [Testing the Model](#testing-the-model)
-- [Detection on Video](#detection-on-video)
-- [Sending Alerts](#sending-alerts)
-- [Results](#results)
-- [Contributing](#contributing)
+Detects fire and smoke in images, videos and live camera streams with a YOLO11 model that you
+train on your own dataset, and sends an SMS alert through Twilio.
 
-## Introduction
-This project uses the YOLO model to detect fire and smoke in images and videos. The code is designed to train the model using a dataset stored in Google Drive and then use the trained model to detect fire and smoke. When fire or smoke is detected, an SMS alert is sent to the user.
+> This is a learning project. Do not use it in place of a certified smoke or fire alarm.
 
-## Installation
-Follow these steps to install the necessary dependencies and set up the project:
+## Features
 
-1. Mount Google Drive.
-2. Clear cached files.
-3. Display GPU configuration.
-4. Install required libraries.
+- Trains, evaluates and plots a YOLO11 model from the command line or on Google Colab.
+- Works on images, folders, videos, webcams and RTSP/HTTP streams.
+- Waits for several detected frames in a row before it raises an event, to cut false alarms.
+- Saves an annotated snapshot of each event.
+- Sends at most one SMS per cooldown period, and keeps detecting if an SMS fails.
 
-Make sure you have the necessary permissions to access Google Drive and install the required libraries.
+## Setup
+
+You need Python 3.10 or newer. A GPU is strongly recommended for training.
+
+```bash
+git clone https://github.com/Umarfaaruk/Fire-and-Smoke-detection.git
+cd Fire-and-Smoke-detection
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
 ## Dataset
-The dataset used for training and testing the model is stored in Google Drive. Ensure that you have your dataset organized with the necessary images and annotations. The `data.yaml` file should be included in the dataset directory, specifying the paths to the training, validation, and test sets.
 
-Ensure the `data.yaml` file correctly points to the image and label directories.
+The dataset and the trained weights are not part of this repository. Use a dataset in the YOLO
+format, with a `data.yaml` that lists the image folders and class names.
+[`data.example.yaml`](data.example.yaml) is a template:
 
-## Training the Model
-To train the YOLO model, use the provided code to load and train the model using the dataset from Google Drive. Adjust the parameters such as the number of epochs, batch size, image size, and optimizer as needed for your specific requirements.
+```text
+dataset_directory/
+├── data.yaml
+├── train/{images,labels}
+├── valid/{images,labels}
+└── test/{images,labels}
+```
 
-### Training Parameters
-- **Epochs**: Number of times the entire dataset is passed through the model.
-- **Batch Size**: Number of samples processed before the model is updated.
-- **Image Size**: Dimensions of the input images.
-- **Optimizer**: Algorithm used to optimize the model's weights.
-- **Learning Rate**: Step size for updating the model's weights.
+## Usage
 
-## Testing the Model
-After training, you can test the model using the provided code. Evaluate the model's performance on the test dataset and adjust the parameters to fine-tune the model's performance.
+### Train
 
-### Testing Parameters
-- **Test Dataset**: Subset of the dataset used to evaluate the model's performance.
-- **Metrics**: Precision, recall, F1 score, and accuracy used to evaluate the model.
+```bash
+python -m fire_smoke train --data path/to/data.yaml
+```
 
-## Detection on Video
-Use the provided code to perform detection on a video and convert the video into frames. The annotated frames will be saved, and detections will be displayed.
+This trains for 100 epochs from `yolo11m.pt`, which is downloaded on first use. It prints the
+path of the best weights and saves a plot of precision, recall, F1 score and mAP50-95 per epoch as
+`metrics.png`. Use `--weights yolo11n.pt` for a smaller, faster model, or a lower `--batch` if the
+GPU runs out of memory.
 
-### Video Processing
-- **Video Path**: Path to the input video file.
-- **Frame Extraction**: Convert video frames into images for detection.
-- **Detection Results**: Annotated frames showing detected fire and smoke.
+To train without your own GPU, open the
+[Colab notebook](notebooks/fire_smoke_colab.ipynb).
 
-## Sending Alerts
-When fire or smoke is detected, an SMS alert is sent to the user using the Twilio API. Ensure you have your Twilio account SID and authentication token.
+### Evaluate
 
-### Twilio Setup
-- **Account SID**: Unique identifier for your Twilio account.
-- **Authentication Token**: Secret token for authenticating API requests.
-- **Phone Numbers**: Twilio phone number and recipient phone number for sending SMS alerts.
+```bash
+python -m fire_smoke evaluate --weights runs/train/weights/best.pt --data path/to/data.yaml
+```
 
-## Results
-Visualize the training results and metrics such as precision, recall, F1 score, and accuracy over the epochs. Use the provided code to plot these metrics.
+This measures the model on the test split. Use `--split val` if your dataset has no test images.
 
-### Visualization
-- **Precision**: Ratio of true positive detections to the total detected positives.
-- **Recall**: Ratio of true positive detections to the total actual positives.
-- **F1 Score**: Harmonic mean of precision and recall.
-- **Accuracy**: Overall correctness of the model's predictions.
+### Detect
 
-## Contributing
-Feel free to contribute to this project by submitting issues and pull requests. For major changes, please open an issue first to discuss what you would like to change. Contributions are always welcome!
+```bash
+# image, folder or video
+python -m fire_smoke detect --weights runs/train/weights/best.pt --source video.mp4
 
-### How to Contribute
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix.
-3. Commit your changes.
-4. Push the branch to your fork.
-5. Open a pull request to the main repository.
+# webcam, shown in a window
+python -m fire_smoke detect --weights runs/train/weights/best.pt --source 0 --show
+```
+
+Snapshots go to `output/`. Useful options:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--conf` | `0.4` | Minimum confidence of a detection |
+| `--confirm` | `3` | Detected frames in a row before an event starts (video only) |
+| `--classes` | automatic | Class names to react to, if yours are not called fire, flame or smoke |
+| `--save` | off | Also save the full annotated video or images |
+| `--sms` | off | Send an SMS alert |
+| `--cooldown` | `300` | Seconds between two SMS |
+
+Run `python -m fire_smoke detect --help` for the full list.
+
+### SMS alerts
+
+1. Create a [Twilio](https://www.twilio.com) account and get a phone number.
+2. Copy `.env.example` to `.env` and fill in your account SID, auth token and both numbers.
+   Git ignores `.env`, so your credentials stay on your computer.
+3. Add `--sms` to the `detect` command.
+
+A Twilio trial account can only send to numbers that you have verified with Twilio.
+
+## Project structure
+
+```text
+fire_smoke/
+├── cli.py          command line interface
+├── training.py     training and evaluation
+├── detection.py    detection and event tracking
+├── alerts.py       SMS alerts
+├── plots.py        training metrics plot
+└── errors.py       error type for problems the user can fix
+notebooks/          Google Colab notebook
+tests/              automated tests
+```
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+ruff check . && ruff format --check .
+```
+
+Issues and pull requests are welcome. For a large change, please open an issue first.
+
+## Built with
+
+[Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (AGPL-3.0) and
+[Twilio](https://www.twilio.com/docs/messaging).
